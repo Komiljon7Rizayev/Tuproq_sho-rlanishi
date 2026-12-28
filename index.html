@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qoraqalpogʻiston: shoʻr yuvish xaritasi</title>
+<meta name="description" content="Qoraqalpogʻistondagi har bir dalada 2025–2026-yil mavsumida shoʻr yuvilganmi, qachon va suvdan oldin, keyin qanday koʻringan.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Qoraqalpogʻiston: shoʻr yuvish xaritasi">
+<meta property="og:description" content="Qaysi dalada shoʻr yuvilgan, qachon, suvdan oldin va keyin dala qanday koʻringan. 2025–2026-yil mavsumi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://komiljon7rizayev.github.io/Tuproq_sho-rlanishi/">
+<meta property="og:image" content="https://komiljon7rizayev.github.io/Tuproq_sho-rlanishi/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="lib/commissioner.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/maplibre-gl.css?v=1fa5e619">
+<link rel="stylesheet" href="style.css?v=6724750c">
+</head>
+<body>
+<a class="skip" href="#say" data-t="skip">Asosiy maʼlumotga oʻtish</a>
+<header class="top">
+  <div class="brand"><img src="img/smc_logo.png" width="66" height="42" alt="Space Monitoring Center"><p><b data-t="brand">Shoʻr yuvish xaritasi</b><span data-t="brand2">Qoraqalpogʻiston, 2025–2026-yil mavsumi</span></p></div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-mode="map" aria-pressed="true" data-t="tabMap">Dalalar</button>
+    <button type="button" data-mode="img" aria-pressed="false" data-t="tabImg">Suratlar</button>
+  </nav>
+  <div class="tools">
+    <button type="button" class="txt" id="openDist" data-t="dist">Tumanlar</button>
+    <button type="button" class="txt" id="openHow"><span class="lg" data-t="how">Usul va aniqlik</span><span class="sm" data-t="howS">Usul</span></button>
+    <div class="lang" id="lang" role="group" aria-label="Til / Language / Язык">
+      <button type="button" data-l="uz" lang="uz">Oʻz</button><button type="button" data-l="en" lang="en">En</button><button type="button" data-l="ru" lang="ru">Ру</button>
+    </div>
+  </div>
+</header>
+
+<main id="stage">
+  <div id="map" role="application" data-ta="mapLabel"></div>
+
+  <section class="say" id="say" tabindex="-1">
+    <div class="place"><label class="sr" for="scope" data-t="scopeLabel"></label><select id="scope"></select><button type="button" class="x mark" id="mark" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8v13l-4-3.2-4 3.2z"/></svg></button><button type="button" class="x" id="clear" data-ta="clear" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg></button>
+      <label class="sr" for="crop" data-t="cropLabel"></label><select id="crop"></select></div>
+    <h1 id="head" aria-live="polite"></h1>
+    <p class="nums" id="nums"></p>
+    <div class="trio" id="trio"></div>
+    <div class="fieldOnly extra"><p class="soil" id="soil"></p><p class="note" data-t="idxNote"></p></div>
+
+    <div class="ctl">
+      <div class="segs">
+        <div class="seg" id="view" role="group" data-ta="viewLabel"><button type="button" data-v="holat" aria-pressed="true" data-t="vHolat"></button><button type="button" data-v="davr" aria-pressed="false" data-t="vDavr"></button><button type="button" data-v="shor" aria-pressed="false" data-t="vShor"></button></div>
+        <div class="seg" id="lay" role="group" data-ta="layLabel" hidden><button type="button" data-v="rgb" aria-pressed="true" data-t="vRgb"></button><button type="button" data-v="si" aria-pressed="false" data-t="vSi"></button></div>
+      </div>
+      <button type="button" class="more" id="more" aria-expanded="false" aria-controls="say"></button>
+    </div>
+    <div id="leg"><p class="legt" id="legT" hidden></p><div class="sbar" id="sbar" aria-hidden="true"></div><div class="rows" id="rows"></div></div>
+    <p class="note" id="shorNote" hidden></p>
+    <p class="note raw" id="raw" data-t="raw"></p>
+  </section>
+
+  <div class="mapctl" role="group">
+    <button type="button" id="zin" class="zz" data-ta="zin"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
+    <button type="button" id="zout" class="zz" data-ta="zout"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+    <button type="button" id="home" data-ta="home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+    <button type="button" id="openSaved" data-ta="savedT"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8v13l-4-3.2-4 3.2z"/></svg><b id="savedN" hidden></b></button>
+  </div>
+
+  <div class="tip" id="tip" hidden></div>
+  <div class="load" id="load" role="status"><p id="loadTxt">Dalalar yuklanmoqda</p><div class="bar"><i id="loadBar"></i></div></div>
+  <p class="credit" data-t="credit"></p>
+</main>
+
+<section class="river" id="river" data-ta="riverLabel">
+  <div class="when"><button type="button" class="play" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M8 5.5v13l10.5-6.5z"/><path class="pa" d="M7.5 5.5v13M16.5 5.5v13"/></svg></button>
+    <p><b id="whenDate"></b><span id="whenKind"></span></p></div>
+  <div class="flow" id="flow" role="slider" tabindex="0"><canvas id="rv"></canvas></div>
+</section>
+
+<dialog class="sheet" id="sheetDist"><div class="shead"><h2 data-t="distTitle"></h2><button type="button" class="x" data-close data-ta="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg></button></div><div class="sbody" id="distBody"></div></dialog>
+<dialog class="sheet" id="sheetSaved"><div class="shead"><h2 data-t="savedT"></h2><button type="button" class="x" data-close data-ta="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg></button></div><div class="sbody" id="savedBody"></div></dialog>
+<dialog class="sheet" id="sheetHow"><div class="shead"><h2 data-t="howTitle"></h2><button type="button" class="x" data-close data-ta="close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg></button></div><div class="sbody prose" id="howBody"></div></dialog>
+<noscript>Portal JavaScript bilan ishlaydi. · This portal needs JavaScript. · Для работы портала нужен JavaScript.</noscript>
+<script async id="gl" onerror="this.dataset.bad=1" src="lib/maplibre-gl.js?v=6ea6d232"></script>
+<script src="lib/earcut.min.js?v=9e327139"></script>
+<script src="i18n.js?v=24b396be"></script>
+<script src="how.js?v=bad7588d"></script>
+<script src="app.js?v=5d4de94a"></script>
+</body>
+</html>
