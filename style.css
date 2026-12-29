@@ -341,3 +341,8 @@ body:not(.field) .trio{display:none}
 @media (max-height:480px) and (orientation:landscape){.reg{margin-left:2px}.reg button{padding:0 7px;font-size:13px}}
 @media (min-width:761px) and (max-width:980px),(max-height:480px) and (orientation:landscape) and (max-width:980px){.brand p{display:none}}
 @media (max-height:480px) and (orientation:landscape) and (max-width:720px){.top{gap:5px}.brand img{height:22px}.reg button{padding:0 5px;font-size:12px}.tabs button{padding:0 5px}.tabs button::after{left:5px;right:5px}.txt{padding:8px 4px}.lang button{min-width:27px}.credit{max-width:calc(100% - var(--col));font-size:10px;text-align:right}}
+
+.tog{display:flex;align-items:center;gap:9px;min-height:40px;width:100%;margin-top:4px;padding:2px 4px;border-radius:8px;text-align:left;font-size:14px;line-height:1.2;color:var(--ink)}.tog i{flex:none;position:relative;width:36px;height:20px;border-radius:10px;background:#8fa3a9;transition:background .16s}.tog i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .16s}.tog[aria-pressed=true] i{background:var(--water-d)}.tog[aria-pressed=true] i:after{transform:translateX(16px)}
+.trio .plc{margin-top:10px;font-size:12.5px;line-height:1.25;color:var(--ink2)}.trio .plc b{display:block;font-weight:620;color:var(--ink)}.trio .plc+button{margin-top:5px}
+@media (max-width:760px),(max-height:480px){body:not(.open) .trio .pl{display:none}}
+.trio figure>.si:not(.plc){min-height:2.7em}.trio .plc span{display:block;min-height:2.5em}
