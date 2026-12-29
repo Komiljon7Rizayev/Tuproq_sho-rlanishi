@@ -329,3 +329,15 @@ body:not(.field) .trio{display:none}
 .saved input{flex:1;min-width:0;height:42px;margin-right:4px;padding:0 11px;border:1.5px solid var(--water-d);border-radius:8px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
 .saved .gone{justify-content:space-between;gap:12px;color:var(--ink2)}.undo{padding:8px 10px;border-radius:8px;font-weight:580;color:var(--water-d)}.undo:hover{background:var(--mist)}
 @media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:481px){.place .mark{width:36px;height:36px}.place .mark~.x{width:36px;height:36px}.mapctl{bottom:46px}}
+
+/* numbers on the fields, region switch, index switch */
+#vals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.reg{margin-left:8px;white-space:nowrap}.reg button{padding:0 11px}
+#sheetDist{width:min(960px,100vw)}.seg.ixs{margin-top:10px}.extra .soil+.soil{margin-top:6px}#ixp:empty,#ndp:empty{display:none}
+.key i.ln{width:18px;height:11px;border-radius:3px;background:#8c7a63;border:2px solid}.rows .key+.key{margin-top:7px}
+.wait #whenKind::after{content:" …"}
+@media (max-width:1180px){.brand span{display:none}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:481px){:root{--top:122px}body:not(.open) .ixs{display:none}.top{grid-template-rows:40px 38px 1fr;grid-template-areas:"b b l l" "r r r r" "t . d h"}.reg{grid-area:r;place-self:stretch;margin:2px 0}.reg button{flex:1;padding:0 8px;font-size:14px}}
+@media (max-height:480px) and (orientation:landscape){.reg{margin-left:2px}.reg button{padding:0 7px;font-size:13px}}
+@media (min-width:761px) and (max-width:980px),(max-height:480px) and (orientation:landscape) and (max-width:980px){.brand p{display:none}}
+@media (max-height:480px) and (orientation:landscape) and (max-width:720px){.top{gap:5px}.brand img{height:22px}.reg button{padding:0 5px;font-size:12px}.tabs button{padding:0 5px}.tabs button::after{left:5px;right:5px}.txt{padding:8px 4px}.lang button{min-width:27px}.credit{max-width:calc(100% - var(--col));font-size:10px;text-align:right}}
