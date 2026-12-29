@@ -347,3 +347,7 @@ body:not(.field) .trio{display:none}
 @media (max-width:760px),(max-height:480px){body:not(.open) .trio .pl{display:none}}
 .trio figure>.si:not(.plc){min-height:2.7em}.trio .plc span{display:block;min-height:2.5em}
 .ixm{display:block;margin-bottom:6px;font-weight:620;line-height:1.3;color:var(--ink)}#ixp .ixm b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.trio .none.si{margin-top:6px}.nw{white-space:nowrap}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:481px){.field .mapctl{flex-direction:row}.field .mapctl .zz+button+button{border-top:0;border-left:1px solid var(--line)}}
+@media (min-width:981px){:lang(ru) .brand b{font-size:15px;line-height:1.15}:lang(ru) .brand p{min-width:134px}}
+@media (min-width:761px) and (max-width:1040px){:lang(ru) .brand p{display:none}}
