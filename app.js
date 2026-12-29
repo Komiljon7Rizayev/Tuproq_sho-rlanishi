@@ -50,10 +50,18 @@ const H = f => A.h[f] & 7 | A.h[f] >> 3 & 8, sure = f => A.h[f] >> 3 & 3, SH = f
 
 /* ---------- colours ---------- */
 const rgb = c => `rgb(${c})`, NONE = [206, 212, 209], SIR = [[255, 255, 229], [254, 227, 145], [254, 153, 41], [204, 76, 2], [102, 37, 6]], SI0 = .06, SI1 = .24, DIV = [[1, 102, 94], [128, 205, 193], [240, 240, 236], [223, 168, 106], [140, 81, 10]], DF = .1;
+/* natural colour is shown sharper and with more contrast; the stored values and the index are not touched */
+const SHARP = [.9, .4], TONE = .4, SAT = 1.12;                // fine detail, wide detail, contrast curve, colour strength
 const lutC = new Uint8Array(256), lutS = new Float32Array(256), lutI = new Uint32Array(256);
 for (let i = 0; i < 256; i++) { const r = (Math.pow(i / 255, 1 / .6) * 4400 + 100) / 1e4; lutC[i] = Math.round(255 * Math.pow(clamp((r - .02) / .26, 0, 1), .8)); lutS[i] = Math.sqrt(r); const q = i / 255 * 4, a = Math.min(3, q | 0), c = SIR[a].map((v, j) => Math.round(lerp(v, SIR[a + 1][j], q - a))); lutI[i] = (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; }
+function crisp(d, n) {                                       // the same look as on the map, for the small field pictures
+  const s = Float32Array.from(d, v => v / 255), R = (x, y, k) => s[4 * (clamp(y, 0, n - 1) * n + clamp(x, 0, n - 1)) + k], W = [[2, 1], [5, 4]];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = 4 * (y * n + x), v = [0, 0, 0];
+    for (let k = 0; k < 3; k++) { const c = s[i + k]; let u = 0; W.forEach(([e, g], j) => { u += SHARP[j] * (c - (R(x + e, y, k) + R(x - e, y, k) + R(x, y + e, k) + R(x, y - e, k) + R(x + g, y + g, k) + R(x - g, y - g, k) + R(x + g, y - g, k) + R(x - g, y + g, k)) / 8); }); u = clamp(c + clamp(u, -.1, .1), 0, 1); v[k] = lerp(u, u * u * (3 - 2 * u), TONE); }
+    const l = .3 * v[0] + .59 * v[1] + .11 * v[2]; for (let k = 0; k < 3; k++) d[i + k] = Math.round(255 * clamp(lerp(l, v[k], SAT), 0, 1)); }
+}
 function paint(d, lay) {                                    // stored colour -> natural colour, or the salinity index: root(blue x red)
-  if (lay === 'rgb') { for (let i = 0; i < d.length; i += 4) { d[i] = lutC[d[i]]; d[i + 1] = lutC[d[i + 1]]; d[i + 2] = lutC[d[i + 2]]; } return; }
+  if (lay === 'rgb') { for (let i = 0; i < d.length; i += 4) { d[i] = lutC[d[i]]; d[i + 1] = lutC[d[i + 1]]; d[i + 2] = lutC[d[i + 2]]; } crisp(d, Math.sqrt(d.length / 4)); return; }
   const u = new Uint32Array(d.buffer); for (let i = 0; i < u.length; i++) { const a = d[4 * i + 3]; if (a) u[i] = (lutI[clamp((lutS[d[4 * i]] * lutS[d[4 * i + 2]] - SI0) / (SI1 - SI0) * 255, 0, 255) | 0] & 0xffffff | a << 24) >>> 0; }
 }
 /* ---------- satellite images: one packed file per date, read piece by piece ---------- */
@@ -95,8 +103,14 @@ void main(){int i=F0+int(f);ivec2 c=ivec2(i&1023,i>>10);uvec4 a=texelFetch(A,c,0
     const link = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('webgl ' + gl.getProgramInfoLog(p)); return p; }, uni = (p, a) => Object.fromEntries(a.map(n => [n, gl.getUniformLocation(p, n)]));
     const P = this.P = link(VS, '#version 300 es\nprecision highp float;in vec4 o;uniform vec4 L;uniform float al;out vec4 c;void main(){c=L.a>0.?vec4(L.rgb*L.a,L.a):o*al;}'); this.u = uni(P, ['M', 'A', 'V', 'B', 'X', 'F0', 'view', 'foc', 'dist', 'ln', 't', 'gh', 'L', 'al']);
     this.Q = link('#version 300 es\nprecision highp float;layout(location=0) in vec2 p;uniform mat4 M;uniform vec3 w;out vec2 q;void main(){q=p*w.z+w.xy;gl_Position=M*vec4(p,0.,1.);}', `#version 300 es
-precision highp float;in vec2 q;uniform sampler2D T;uniform int lay;out vec4 c;${RAMP}
-void main(){vec3 r=pow(texture(T,q).rgb,vec3(1./.6))*.44+.01;c=vec4(lay==0?pow(clamp((r-.02)/.26,0.,1.),vec3(.8)):ramp((sqrt(r.r*r.b)-${SI0})/${(SI1 - SI0).toFixed(3)}),1.);}`); this.uq = uni(this.Q, ['M', 'w', 'T', 'lay']);
+precision highp float;in vec2 q;uniform sampler2D T;uniform int lay;uniform float sh;out vec4 c;${RAMP}
+vec3 nat(vec3 v){return pow(clamp((pow(v,vec3(1./.6))*.44-.01)/.26,0.,1.),vec3(.8));}
+vec3 at(vec2 p){return texture(T,p/512.).rgb;}
+vec3 cub(vec2 p){vec2 b=floor(p-.5)+.5,f=p-b,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),g=w1+w2,m=b+w2/g,a=b-1.,d=b+2.;
+return clamp((at(vec2(m.x,a.y))*g.x*w0.y+at(vec2(a.x,m.y))*w0.x*g.y+at(m)*g.x*g.y+at(vec2(d.x,m.y))*w3.x*g.y+at(vec2(m.x,d.y))*g.x*w3.y)/(g.x*w0.y+w0.x*g.y+g.x*g.y+w3.x*g.y+g.x*w3.y),0.,1.);}
+vec3 ring(vec2 p,float d){float e=d*.7071;return(at(p+vec2(d,0.))+at(p-vec2(d,0.))+at(p+vec2(0.,d))+at(p-vec2(0.,d))+at(p+e)+at(p-e)+at(p+vec2(e,-e))+at(p+vec2(-e,e)))*.125;}
+void main(){vec2 p=q*512.;if(lay==0){vec3 k=nat(cub(p)),a=nat(ring(p,1.6)),b=nat(ring(p,5.));k+=clamp(${SHARP[0].toFixed(2)}*(k-a)+${SHARP[1].toFixed(2)}*(k-b),-.1,.1)*sh;k=clamp(k,0.,1.);k=mix(k,k*k*(3.-2.*k),${TONE.toFixed(2)});c=vec4(clamp(mix(vec3(dot(k,vec3(.3,.59,.11))),k,${SAT.toFixed(2)}),0.,1.),1.);}
+else{vec3 r=pow(at(p),vec3(1./.6))*.44+.01;c=vec4(ramp((sqrt(r.r*r.b)-${SI0})/${(SI1 - SI0).toFixed(3)}),1.);}}`); this.uq = uni(this.Q, ['M', 'w', 'T', 'lay', 'sh']);
     this.qv = gl.createVertexArray(); gl.bindVertexArray(this.qv); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
     const H_ = this.H = Math.ceil(M.n / 1024), a = new Uint8Array(4 * 1024 * H_), b = new Uint8Array(4 * 1024 * H_), by = (v, lo, hi) => v === v ? clamp(Math.round((v - lo) / (hi - lo) * 250), 0, 250) : 255;
     for (let i = 0; i < M.n; i++) { a[4 * i] = A.h[i]; a[4 * i + 1] = A.bosh[i]; a[4 * i + 2] = A.davr[i] | (A.sh[i] & 7) << 3; a[4 * i + 3] = A.d[i]; b[4 * i] = by(A.v0[i], SI0, SI1); b[4 * i + 1] = by(A.v1[i], SI0, SI1); b[4 * i + 2] = by(A.v1[i] - A.v0[i], -DF, DF); }
@@ -124,7 +138,7 @@ void main(){vec3 r=pow(texture(T,q).rgb,vec3(1./.6))*.44+.01;c=vec4(lay==0?pow(c
     const z = clamp(Math.round(this.m.getZoom() + (devicePixelRatio > 1.4 ? .55 : .1)), 7, 13), V = this.view_(z); for (const q of this.T.values()) q.keep = false;
     const all = (j, ask) => { let ok = true; for (const [x, y] of V) if (held(j, z, x, y)) { const q = this.piece(j, z, x, y, ask); if (q) q.keep = true; if (!q || !q.done) ok = false; } return ok; };
     if (this.to >= 0 && this.to !== this.j) { if (all(this.to, true) || this.j < 0 || performance.now() - this.since > 6000) { this.swap(this.to); requestAnimationFrame(() => render(true)); } } if (this.j < 0) return; all(this.j, true); document.body.classList.toggle('wait', this.to !== this.j);
-    gl.useProgram(this.Q); gl.bindVertexArray(this.qv); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(this.uq.T, 0); gl.uniform1i(this.uq.lay, st.lay === 'si' ? 1 : 0); const F = new Float32Array(16), n = 2 ** z; let wait = false;
+    gl.useProgram(this.Q); gl.bindVertexArray(this.qv); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(this.uq.T, 0); gl.uniform1i(this.uq.lay, st.lay === 'si' ? 1 : 0); gl.uniform1f(this.uq.sh, clamp(this.m.getZoom() - 11.5, .25, 1)); const F = new Float32Array(16), n = 2 ** z; let wait = false;
     for (const [x, y] of V) { let q = held(this.j, z, x, y) ? this.piece(this.j, z, x, y, false) : null, k = 0, w = [0, 0, 1]; if (!q || !q.t) { if (held(this.j, z, x, y)) wait = true; q = null; for (k = 1; z - k >= 7; k++) { const u = this.piece(this.j, z - k, x >> k, y >> k, false); if (u && u.t) { q = u; const s = 1 / (1 << k), a = (1 << k) - 1; w = [(x & a) * s, (y & a) * s, s]; break; } } } if (!q || !q.t) continue;
       for (let i = 0; i < 4; i++) { F[i] = m[i] / n; F[4 + i] = m[4 + i] / n; F[8 + i] = m[8 + i]; F[12 + i] = m[i] * x / n + m[4 + i] * y / n + m[12 + i]; } gl.uniformMatrix4fv(this.uq.M, false, F); gl.uniform3f(this.uq.w, ...w); gl.bindTexture(gl.TEXTURE_2D, q.t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     if (!wait && this.to === this.j) document.body.dataset.img = `${M.sana[this.j]}/${z}`; else delete document.body.dataset.img; gl.bindVertexArray(null);
