@@ -1,6 +1,6 @@
-# Qoraqalpogʻiston va Sirdaryo: shoʻr yuvish xaritasi
+# Qoraqalpogʻiston: shoʻr yuvish xaritasi
 
-Qoraqalpogʻistondagi 264 842 ta va Sirdaryodagi 38 169 ta dala konturida 2025-yil 1-dekabrdan 2026-yil 20-martgacha shoʻr yuvish suvi koʻringanmi, qachon koʻringan va dala suvdan oldin va keyin qanday koʻringanini koʻrsatadigan ochiq xarita. Faqat bulutsiz suratlar ishlatilgan. Uch tilda: oʻzbek, ingliz, rus.
+Qoraqalpogʻistondagi 264 842 ta dala konturida 2025-yil 1-dekabrdan 2026-yil 20-martgacha shoʻr yuvish suvi koʻringanmi, qachon koʻringan va dala suvdan oldin va keyin qanday koʻringanini koʻrsatadigan ochiq xarita. Faqat bulutsiz suratlar ishlatilgan. Uch tilda: oʻzbek, ingliz, rus.
 
 Sayt: https://komiljon7rizayev.github.io/Tuproq_sho-rlanishi/
 
@@ -9,6 +9,7 @@ Sayt: https://komiljon7rizayev.github.io/Tuproq_sho-rlanishi/
 ## Manbalar
 
 - Copernicus Sentinel-1 va Sentinel-2 suratlari, 2025–2026
+- Landsat 8 va 9 suratlari, USGS
 - Tuproq namunalari: data.egov.uz
 - Daryo, kanal, yoʻl va aholi punktlari: © OpenStreetMap mualliflari
 
