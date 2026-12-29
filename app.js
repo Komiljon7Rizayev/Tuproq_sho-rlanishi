@@ -5,7 +5,7 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, f) => a + (b - a) * f;
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), narrow = matchMedia('(max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:481px)'), flat = matchMedia('(max-height:480px) and (orientation:landscape)'), small = () => narrow.matches || flat.matches;
 const cut = earcut.default || earcut, { L, LI, num } = I18N, HM = 20037508.342789244;
-const K0 = Date.UTC(2025, 9, 1), T0 = 61, TEND = 170, TMAX = 211, iso = d => new Date(K0 + d * 864e5).toISOString().slice(0, 10), dayOf = s => Math.round((Date.parse(s.slice(0, 10)) - K0) / 864e5);       // day 0 is 1 October 2025; leaching is counted from 1 December (61) to 20 March (170), later images only show the soil after the water
+const K0 = Date.UTC(2025, 9, 1), T0 = 61, TEND = 181, TMAX = 211, iso = d => new Date(K0 + d * 864e5).toISOString().slice(0, 10), dayOf = s => Math.round((Date.parse(s.slice(0, 10)) - K0) / 864e5);       // day 0 is 1 October 2025; leaching is counted from 1 December (61) to 31 March (181), later images only show the soil after the water
 const REG = new URLSearchParams(location.hash.slice(1)).get('h') === 'sirdaryo' ? 'sir' : 'qqr', DIR = `d/${REG}/`;
 let W = { ...L.uz, ...L.uz.hud[REG] }, M = null, A = null, map = null, layer = null, G = [];
 const st = { lang: 'uz', mode: 'map', view: 'holat', ix: 'keyin', lay: 'rgb', t: TEND, crop: 1, sel: { t: 'r' }, focus: -1, play: false };
@@ -46,7 +46,7 @@ const hists = {}, hist = f => hists[f >> 10] ||= raw(`${DIR}h/${f >> 10}.bin`);
 const series = (b, f) => { const k = f & 1023, n = Math.min(1024, M.n - (f >> 10 << 10)), S = M.sana.length; return M.sana.map((s, j) => { const w = b[j * n + k], i = b[S * n + j * n + k] | b[2 * S * n + j * n + k] << 8, v = b[3 * S * n + j * n + k]; return { j, d: M.day[j], w: w === 255 ? null : w, si: i === 65535 ? null : i / 1e4, nd: v === 255 ? null : (v - 100) / 100 }; }); };
 const odd = (v, i) => H(i) === 7 && v.w >= 20 && v.d <= TEND;       // a weak sign of water on one day only: damp soil, not counted as leaching
 const wetDays = (z, i) => { const p = z.filter(v => v.w != null && v.d >= A.bosh[i] && v.d <= A.oxir[i]), q = p.filter(v => v.w >= 20); return (q.length ? q : p.filter(v => v.w >= 10)).map(v => M.sana[v.j]); };
-const H = f => A.h[f] & 7, sure = f => A.h[f] >> 3 & 3, SH = f => A.sh[f] & 7;
+const H = f => A.h[f] & 7 | A.h[f] >> 3 & 8, sure = f => A.h[f] >> 3 & 3, SH = f => A.sh[f] & 7;
 
 /* ---------- colours ---------- */
 const rgb = c => `rgb(${c})`, NONE = [206, 212, 209], SIR = [[255, 255, 229], [254, 227, 145], [254, 153, 41], [204, 76, 2], [102, 37, 6]], SI0 = .06, SI1 = .24, DIV = [[1, 102, 94], [128, 205, 193], [240, 240, 236], [223, 168, 106], [140, 81, 10]], DF = .1;
@@ -80,14 +80,14 @@ class Fields {
 precision highp float;precision highp int;precision highp usampler2D;
 layout(location=0) in vec2 p;layout(location=1) in uint f;
 uniform mat4 M;uniform usampler2D A,V,B,X;uniform int F0,view,foc,dist,ln;uniform float t,gh;out vec4 o;
-const vec3 C[8]=vec3[8](${v3(R.holat)});const vec3 D[7]=vec3[7](${v3(R.oy)});const vec3 S[5]=vec3[5](${v3(R.shor)});const vec3 N=${v3([NONE])};const vec3 J[5]=vec3[5](${v3(DIV)});${RAMP}
+const vec3 C[9]=vec3[9](${v3(R.holat)});const vec3 D[8]=vec3[8](${v3(R.oy)});const vec3 S[5]=vec3[5](${v3(R.shor)});const vec3 N=${v3([NONE])};const vec3 J[5]=vec3[5](${v3(DIV)});${RAMP}
 void main(){int i=F0+int(f);ivec2 c=ivec2(i&1023,i>>10);uvec4 a=texelFetch(A,c,0);
  if(texelFetch(V,c,0).r==0u){if(gh<=0.){gl_Position=vec4(2.,2.,2.,1.);o=vec4(0.);return;}o=vec4(vec3(.835,.868,.862)*gh,gh);gl_Position=M*vec4(p,0.,1.);return;}
  if(ln>0){int e=int(texelFetch(X,c,0).r);if(ln==2&&e==0){gl_Position=vec4(2.,2.,2.,1.);o=vec4(0.);return;}o=e==1?vec4(1.,.93,.35,1.):e==2?vec4(1.,1.,1.,1.):vec4(.45,.52,.54,1.);gl_Position=M*vec4(p,0.,1.);return;}
- int s=int(a.r)&7,b=int(a.g),d=int(a.b)&7,h=int(a.b)>>3,g;bool e=t>=${TEND}.-.01;
+ int s=int(a.r)&7|int(a.r)>>3&8,b=int(a.g),d=int(a.b)&7,h=int(a.b)>>3,g;bool e=t>=${TEND}.-.01;
  float on=e?1.:b==255?0.:clamp((t-float(b)+1.)*.5,0.,1.),al=1.;vec3 k;
  if(view>=3){uvec4 q=texelFetch(B,c,0);int v=int(view==3?q.r:view==4?q.g:q.b);g=-1;if(v==255)k=N;else if(view==5){float w=float(v)/250.*4.;int m=min(3,int(w));k=mix(J[m],J[m+1],w-float(m));}else k=ramp(float(v)/250.);}
- else if(view==2){k=S[h];g=h;}else if(view==1){if(d<6){k=mix(N,D[d],on);g=d;}else{k=N;g=6;}}else{k=mix(N,C[s],s==0||s==5||s==4?(e?1.:0.):on);g=s;}
+ else if(view==2){k=S[h];g=h;}else if(view==1){if(d<7){k=mix(N,D[d],on);g=d;}else{k=N;g=7;}}else{k=mix(N,C[s],s==0||s==5||s==4?(e?1.:0.):on);g=s;}
  if(foc>=0&&g!=foc){k=vec3(.875,.905,.9);al=.75;}
  if(dist>=0&&int(a.a)!=dist)k=mix(k,vec3(.92,.94,.935),.78);
  o=vec4(k*al,al);gl_Position=M*vec4(p,0.,1.);}`;
@@ -169,15 +169,15 @@ const distAt = ll => M.bound.features.findIndex(f => (f.geometry.type === 'Polyg
 /* ---------- statistics: counted from the fields themselves ---------- */
 let S = {}, Sc = null;
 function stats() {                                       // hectares for the chosen crop: whole region and every district
-  if (Sc === st.crop) return S; Sc = st.crop; const nw = () => ({ ha: 0, h: new Float64Array(8), dv: new Float64Array(7), sh: new Float64Array(5), cum: new Float64Array(TEND + 1) }); S = { r: nw(), d: M.V.map(nw) };
-  for (let i = 0; i < M.n; i++) { if (st.crop >= 0 && A.ekin[i] !== st.crop) continue; const a = A.ga[i], h = H(i); for (const q of [S.r, S.d[A.d[i]]]) { q.ha += a; q.h[h] += a; q.sh[SH(i)] += a; if (h === 2) { q.dv[A.davr[i]] += a; q.cum[A.bosh[i] === 255 ? TEND : A.bosh[i]] += a; } else q.dv[A.davr[i] === 5 ? 5 : 6] += a; } }
+  if (Sc === st.crop) return S; Sc = st.crop; const nw = () => ({ ha: 0, h: new Float64Array(9), dv: new Float64Array(8), sh: new Float64Array(5), cum: new Float64Array(TEND + 1) }); S = { r: nw(), d: M.V.map(nw) };
+  for (let i = 0; i < M.n; i++) { if (st.crop >= 0 && A.ekin[i] !== st.crop) continue; const a = A.ga[i], h = H(i); for (const q of [S.r, S.d[A.d[i]]]) { q.ha += a; q.h[h] += a; q.sh[SH(i)] += a; if (h === 2) { q.dv[A.davr[i]] += a; q.cum[A.bosh[i] === 255 ? TEND : A.bosh[i]] += a; } else q.dv[A.davr[i] === 6 ? 6 : 7] += a; } }
   for (const q of [S.r, ...S.d]) for (let d = 1; d <= TEND; d++) q.cum[d] += q.cum[d - 1]; return S;
 }
 const cur = () => { const s = st.sel; stats(); return s.t === 'd' ? S.d[s.i] : S.r; }, share = (q, t) => q.ha ? q.cum[clamp(Math.floor(t + 1e-6), 0, TEND)] / q.ha * 100 : 0;
 /* middle value of the index before and after, for the leached and for the dry fields of the chosen area */
 let Mc = null, Mk = ''; const mids = () => { const s = st.sel, k = `${st.crop}/${s.t === 'd' ? s.i : 'r'}`; if (Mk === k) return Mc; const B = [[], [], [], []]; for (let i = 0; i < M.n; i++) { if (st.crop >= 0 && A.ekin[i] !== st.crop || s.t === 'd' && A.d[i] !== s.i) continue; const h = H(i), q = h === 2 ? 0 : h === 0 ? 2 : -1; if (q < 0 || !(A.v0[i] === A.v0[i]) || !(A.v1[i] === A.v1[i])) continue; B[q].push(A.v0[i]); B[q + 1].push(A.v1[i]); } Mk = k; return Mc = B.map(a => a.length > 9 ? a.sort((x, y) => x - y)[a.length >> 1] : null); };
 let Ec = null, Ek = ''; const exact = j => { const s = st.sel, k = `${j}/${st.crop}/${s.t === 'd' ? s.i : 'r'}`; if (Ek === k) return Ec; let a = 0, b = 0; for (let i = 0; i < M.n; i++) { if (st.crop >= 0 && A.ekin[i] !== st.crop || s.t === 'd' && A.d[i] !== s.i) continue; b += A.ga[i]; if (A.c[i] >> j & 1) a += A.ga[i]; } Ek = k; return Ec = b ? a / b * 100 : 0; };
-const peak = q => { let b = 0; for (let i = 1; i < 5; i++) if (q.dv[i] > q.dv[b]) b = i; return b; };
+const peak = q => { let b = 0; for (let i = 1; i < 6; i++) if (q.dv[i] > q.dv[b]) b = i; return b; };
 
 /* ---------- time line ---------- */
 const R = { w: 0, h: 0, hv: null };
@@ -189,7 +189,7 @@ function drawRiver() {
   c.lineWidth = 1; c.fillStyle = ink2; c.textAlign = 'right'; for (const v of [0, 50, 100]) { const y = Math.round(Yy(v)) + .5; c.strokeStyle = v ? '#e4ecec' : '#b9c8cc'; c.beginPath(); c.moveTo(R.l, y); c.lineTo(R.w - R.r, y); c.stroke(); c.fillText(W.pct(v), R.l - 8, y); }
   c.textAlign = 'center'; const mw = X(31) - X(0); for (let m = 0; m < 7; m++) { const d0 = [0, 31, 61, 92, 123, 151, 182][m], d1 = [31, 61, 92, 123, 151, 182, 212][m]; if (d1 <= R.a || d0 >= Rb()) continue; if (d0 > R.a) { c.strokeStyle = '#b9c8cc'; c.beginPath(); c.moveTo(Math.round(X(d0)) + .5, base); c.lineTo(Math.round(X(d0)) + .5, base + 6); c.stroke(); } const x = X((Math.max(d0, R.a) + Math.min(d1, Rb())) / 2), k = (m + 9) % 12; c.fillStyle = ink2; c.fillText(mw > 74 && !sm && st.lang !== 'ru' ? W.M[k] : W.Ms[k], x, base + (sm ? 23 : 25)); }
   c.lineJoin = c.lineCap = 'round';
-  if (late()) { const x = X(TEND + .5); c.fillStyle = 'rgba(11,40,51,.05)'; c.fillRect(x, R.t - 6, X(TMAX) - x, base - R.t + 6); c.strokeStyle = '#8fa4aa'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, R.t - 6); c.lineTo(x, base); c.stroke(); c.setLineDash([]); c.fillStyle = ink2; c.textAlign = 'right'; if (!sm) c.fillText(W.after20, X(TMAX) - 6, R.t + 14); }
+  if (late()) { const x = X(TEND + .5); c.fillStyle = 'rgba(11,40,51,.05)'; c.fillRect(x, R.t - 6, X(TMAX) - x, base - R.t + 6); c.strokeStyle = '#8fa4aa'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, R.t - 6); c.lineTo(x, base); c.stroke(); c.setLineDash([]); c.fillStyle = ink2; c.textAlign = 'right'; if (!sm) c.fillText(W.after20, X(TMAX) - 6, R.t + 34); }
   if (!f) {                                              // share of land leached so far
     const line = (a, b) => { c.beginPath(); for (let d = a; d <= b; d++) { const y = Yy(q.ha ? q.cum[d] / q.ha * 100 : 0); d === a ? c.moveTo(X(d), y) : c.lineTo(X(d), y); } }, k = clamp(Math.round(st.t), R.a, TEND);
     line(R.a, TEND); c.lineTo(X(TEND), base); c.lineTo(X(R.a), base); c.closePath(); c.fillStyle = '#e9f3f6'; c.fill(); line(R.a, TEND); c.strokeStyle = '#a9cfda'; c.lineWidth = 2; c.stroke();
@@ -217,16 +217,16 @@ function paintWords() {
   const fl = $('#flow'); fl.setAttribute('aria-valuemin', R.a || 0); fl.setAttribute('aria-valuemax', Rb()); fl.setAttribute('aria-valuenow', t); fl.setAttribute('aria-valuetext', `${W.dateY(d)}, ${$('#whenKind').textContent}`);
   let head, nums = '';
   if (f) { const i = st.sel.i, h = H(i), a = A.bosh[i], has = a !== 255, z = st.sel.z; head = W.fHead[h];
-    if (h === 6 && has) nums = W.fLate(iso(a), A.foiz[i]); else if (h === 7) nums = W.fDamp(has ? iso(a) : null, A.foiz[i]); else if (h >= 1 && h <= 3 && has) { nums = W.fWhen(iso(a), iso(A.oxir[i])) + (A.foiz[i] === 255 ? '.' : W.fPct(A.foiz[i])); if (h < 3) nums += W.fDays(A.kam[i], A.kop[i] === 255 ? 0 : A.kop[i]); if (A.h[i] >> 5) nums += ' ' + W.fRad; } else if (h === 0) nums = W.fNone(A.foiz[i] === 255 ? 0 : A.foiz[i]); else if (h === 5) nums = W.fUnk;
-    if (h !== 4 && h !== 5) nums += W.fSure(sure(i)); $('#dates').innerHTML = z && has && h !== 6 && h !== 4 ? W.fList(wetDays(z, i), z.filter(v => v.w >= 20 && v.d > TEND && v.d > A.oxir[i]).map(v => M.sana[v.j])) : ''; $('#dates').hidden = !$('#dates').innerHTML;
-    const v0 = A.v0[i], v1 = A.v1[i], q = A.izoh[i], dd = k => k === 255 ? '' : M.sana[k]; $('#ixp').innerHTML = ok(v0) || ok(v1) ? W.ixp(ok(v0) ? n3(v0) : null, dd(A.oldin[i]), ok(v1) ? n3(v1) : null, dd(A.keyin[i]), ok(v0) && ok(v1) ? sgn(v1 - v0) : null, ok(A.so[i]) ? sgn(A.so[i]) : null, has && h !== 0) + (q === 1 ? ' ' + W.ixNo[1] : '') : W.ixNo[q] || '';
+    if (h === 6 && has) nums = W.fLate(iso(a), A.foiz[i]); else if (h === 8 && has) nums = W.fRdo(iso(a), iso(A.oxir[i])); else if (h === 7) nums = W.fDamp(has ? iso(a) : null, A.foiz[i]); else if (h >= 1 && h <= 3 && has) { nums = W.fWhen(iso(a), iso(A.oxir[i])) + (A.foiz[i] === 255 ? '.' : W.fPct(A.foiz[i])); if (h < 3) nums += W.fDays(A.kam[i], A.kop[i] === 255 ? 0 : A.kop[i]); if (A.h[i] >> 5 & 1) nums += ' ' + W.fRad; } else if (h === 0) nums = W.fNone(A.foiz[i] === 255 ? 0 : A.foiz[i]); else if (h === 5) nums = W.fUnk;
+    if (h !== 4 && h !== 5) nums += W.fSure(sure(i)); $('#dates').innerHTML = z && has && h !== 6 && h !== 4 && h !== 8 ? W.fList(wetDays(z, i), z.filter(v => v.w >= 20 && v.d > TEND && v.d > A.oxir[i]).map(v => M.sana[v.j])) : ''; $('#dates').hidden = !$('#dates').innerHTML;
+    const v0 = A.v0[i], v1 = A.v1[i], q = A.izoh[i], dd = k => k === 255 ? '' : M.sana[k]; $('#ixp').innerHTML = ok(v0) || ok(v1) ? W.ixp(ok(v0) ? n3(v0) : null, dd(A.oldin[i]), ok(v1) ? n3(v1) : null, dd(A.keyin[i]), ok(v0) && ok(v1) ? sgn(v1 - v0) : null, ok(A.so[i]) ? sgn(A.so[i]) : null, has && h !== 0 && h !== 8) + (q === 1 ? ' ' + W.ixNo[1] : '') : W.ixNo[q] || '';
     $('#ndp').innerHTML = A.nd[i] === 255 ? '' : W.ndp(n2((A.nd[i] - 100) / 100), A.nd[i] >= 130);
     $('#soil').hidden = !M.shorB; if (M.shorB) $('#soil').innerHTML = W.soil(W.shor[SH(i)], n1(A.tz[i]) === n1(0) ? n2(A.tz[i]) : n1(A.tz[i]), A.sh[i] >> 3 & 1); }
   else if (img) { const p = exact(j); head = W.iHead(d); nums = W.iNums(p > 0 && p < 1 ? n1(p) : n0(p)); }
-  else { const q = cur(), dn = st.sel.t === 'd' ? dName(st.sel.i) : null, p = share(q, st.t); if (!q.ha) head = W.headNo(dn); else if (st.view === 'ind') { const v = mids(); head = v[0] == null ? W.headI0(dn, st.crop) : W.headI(dn, st.crop, n3(v[0]), n3(v[1])); nums = v[2] == null ? '' : W.numsI(n3(v[2]), n3(v[3])); } else if (st.view === 'shor') { const v = q.sh[2] + q.sh[3] + q.sh[4], r = v / q.ha * 100; head = W.headS(dn, st.crop, r > 0 && r < 1 ? n1(r) : n0(r)); nums = W.numsS(area(q.ha), area(v)); } else { head = W.head(dn, st.crop, p > 0 && p < 1 ? n1(p) : n0(p), end ? null : iso(t)); const k = peak(q); nums = W.nums(area(q.ha), area(q.cum[Math.min(t, TEND)]), end && q.dv[k] > 0 ? W.davr[k] : '', area(q.dv[k])) + (end && q.h[6] > 0 ? ' ' + W.numsL(area(q.h[6])) : ''); } }
+  else { const q = cur(), dn = st.sel.t === 'd' ? dName(st.sel.i) : null, p = share(q, st.t); if (!q.ha) head = W.headNo(dn); else if (st.view === 'ind') { const v = mids(); head = v[0] == null ? W.headI0(dn, st.crop) : W.headI(dn, st.crop, n3(v[0]), n3(v[1])); nums = v[2] == null ? '' : W.numsI(n3(v[2]), n3(v[3])); } else if (st.view === 'shor') { const v = q.sh[2] + q.sh[3] + q.sh[4], r = v / q.ha * 100; head = W.headS(dn, st.crop, r > 0 && r < 1 ? n1(r) : n0(r)); nums = W.numsS(area(q.ha), area(v)); } else { head = W.head(dn, st.crop, p > 0 && p < 1 ? n1(p) : n0(p), end ? null : iso(t)); const k = peak(q); nums = W.nums(area(q.ha), area(q.cum[Math.min(t, TEND)]), end && q.dv[k] > 0 ? W.davr[k] : '', area(q.dv[k])) + (end && q.dv[5] > 0 ? ' ' + W.numsM(area(q.dv[5])) : '') + (end && q.h[6] > 0 ? ' ' + W.numsL(area(q.h[6])) : ''); } }
   $('#head').innerHTML = head; $('#nums').innerHTML = nums; drawLegend(); for (const l of labels) if (l.k === 0) l.val();
 }
-const HO = [2, 1, 7, 6, 0, 3, 4, 5];                       // the order of the states in the legend
+const HO = [2, 1, 8, 7, 6, 0, 3, 4, 5];                       // the order of the states in the legend
 function ramp(cols, a, b, ...notes) { const r = el('div', 'ramp2'), c = el('div', 'cap'); r.style.background = `linear-gradient(90deg,${cols.map(rgb)})`; c.append(el('span', '', a), el('span', '', b)); return [r, c, ...notes.map(t => el('p', 'note', t))]; }
 function drawLegend() {
   const box = $('#rows'), bar = $('#sbar'), img = st.mode === 'img', f = st.sel.t === 'f', ind = st.view === 'ind'; $('#leg').hidden = f && !img; $('#ixs').hidden = img || !ind || f; $('#raw').hidden = !f && (img || st.view === 'shor' || ind); const sn = $('#shorNote'), lt = $('#legT'); lt.hidden = img || f || st.view === 'shor' || ind || st.t >= TEND - .01; lt.textContent = I18N.cap(W.kEnd) + ':';  sn.hidden = !(st.view === 'shor' && !img && !f); if (!sn.hidden) sn.textContent = W.shorNote(M.how.sinf, M.how.sinf1);
@@ -359,8 +359,8 @@ function setLang(l) {
 }
 const setMore = on => { document.body.classList.toggle('open', on); $('#more').textContent = on ? W.less : W.more; $('#more').setAttribute('aria-expanded', on); };
 function buildDist() {
-  stats(); const t = el('table'), h = el('tr'); W.dCols.forEach((x, j) => { const e = el('th', [1, 4, 5, 7].includes(j) ? 'wd' : '', x); e.scope = 'col'; h.append(e); }); const th = el('thead'); th.append(h); const tb = el('tbody');
-  const row = (n, q, sel, tot) => { const r = el('tr', tot ? 'tot' : ''), td = el('td'), b = el('button', '', n), k = v => v > 0 && v < 50 ? '<' + n1(.1) : n1(v / 1e3), p = q.h[2] / q.ha * 100, c = el('td', 'sh'), i = el('i'); b.type = 'button'; b.onclick = () => { $('#sheetDist').close(); if (st.mode !== 'map') setMode('map'); select(sel); }; td.append(b); i.style.width = p * .56 + 'px'; c.append(i, W.pct(n0(p))); r.append(td, el('td', 'wd', k(q.ha)), el('td', '', k(q.h[2])), c, el('td', 'wd', k(q.h[1])), el('td', 'wd', k(q.h[7])), el('td', '', k(q.h[6])), el('td', 'wd', k(q.h[0])), el('td', '', q.h[2] > 0 ? W.davr[peak(q)] : '')); tb.append(r); };
+  stats(); const t = el('table'), h = el('tr'); W.dCols.forEach((x, j) => { const e = el('th', [1, 4, 5, 6, 8].includes(j) ? 'wd' : '', x); e.scope = 'col'; h.append(e); }); const th = el('thead'); th.append(h); const tb = el('tbody');
+  const row = (n, q, sel, tot) => { const r = el('tr', tot ? 'tot' : ''), td = el('td'), b = el('button', '', n), k = v => v > 0 && v < 50 ? '<' + n1(.1) : n1(v / 1e3), p = q.h[2] / q.ha * 100, c = el('td', 'sh'), i = el('i'); b.type = 'button'; b.onclick = () => { $('#sheetDist').close(); if (st.mode !== 'map') setMode('map'); select(sel); }; td.append(b); i.style.width = p * .56 + 'px'; c.append(i, W.pct(n0(p))); r.append(td, el('td', 'wd', k(q.ha)), el('td', '', k(q.h[2])), c, el('td', 'wd', k(q.h[1])), el('td', 'wd', k(q.h[7])), el('td', 'wd', k(q.h[8])), el('td', '', k(q.h[6])), el('td', 'wd', k(q.h[0])), el('td', '', q.h[2] > 0 ? W.davr[peak(q)] : '')); tb.append(r); };
   if (S.r.ha) row(W.region, S.r, { t: 'r' }, true); M.V.map((v, i) => i).filter(i => S.d[i].ha >= 1).sort((a, b) => S.d[b].h[2] - S.d[a].h[2]).forEach(i => row(dName(i), S.d[i], { t: 'd', i })); t.append(th, tb); const wr = el('div'); wr.style.overflowX = 'auto'; wr.append(t); $('#distBody').replaceChildren(el('p', 'lab', st.crop < 0 ? W.allCrops : I18N.cap(W.crop[st.crop])), wr, el('p', 'note', W.raw));
 }
 function buildHow() { $('#howBody').innerHTML = HOW[st.lang](M, { n0, n1, n2, W, rgb }); }
